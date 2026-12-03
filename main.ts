@@ -5,10 +5,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const CANDIDATES: string[] = [
-  "Day seven. The tap is a rumour, my third leaf quit, and your laundry gets watered more than me.",
+  "Day eight. The tap is a rumour, my third leaf resigned, and your laundry gets more water than me.",
   "My soil is dust, my leaves are curled, and the radiator is winning. Reply with water or a eulogy.",
-  "I stood in the same dry dirt all week while the dust on your blinds got more hydrated.",
-  "Your cactus got a weekend and I got the radiator. Funny how the quiet one is always thirsty.",
+  "I stood in the same dry dirt all week; even the dust on your blinds looks hydrated.",
+  "Your cactus got a weekend away; I got the radiator. Funny how the quiet one is always thirsty.",
   "Not to be dramatic, my last three leaves are on the floor. Water is a thing, remember?",
   "I drooped past you twice today and you called me aesthetic. I am dying here, not decorating.",
 ];
@@ -59,9 +59,17 @@ function score(line: string): number {
     if (pattern.test(line)) value += 3;
   }
 
+  // Direct address is the guilt engine; a little goes a long way.
+  const youHits = Math.min(3, (line.match(/\byou(?:r)?\b/gi) || []).length);
+  value += youHits * 2;
+
+  // A short opener plus a long sigh is how a real text lands.
+  const sentences = line.split(/[.!?;]+\s*/).filter(Boolean);
+  if (sentences.length === 2 && words(sentences[0]).length <= 4) value += 3;
+
   // Reward a punchline in the tail, where a text message actually lands it.
   const tail = tokens.slice(-6).join(" ");
-  if (PUNCHLINE.test(tail)) value += 5;
+  if (PUNCHLINE.test(tail)) value += 6;
   if (/\?$/.test(line.trim())) value += 2;
 
   return value;
